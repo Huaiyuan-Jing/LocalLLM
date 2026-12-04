@@ -102,7 +102,7 @@ journalctl -u localllm.service -b -f
 curl --fail http://127.0.0.1:8080/health
 curl --fail http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  --data '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"Reply with READY."}],"max_tokens":64,"chat_template_kwargs":{"reasoning_effort":"off"}}'
+  --data '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"Reply with READY."}],"max_tokens":64,"chat_template_kwargs":{"enable_thinking":false}}'
 systemd-inhibit --list
 ```
 
