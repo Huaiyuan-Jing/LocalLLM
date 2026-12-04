@@ -8,10 +8,13 @@ target the B70; no second GPU, vision module, MTP, or host prefix-cache pool.
 ## Build and verify
 
 ```sh
-nix flake check
-nix build .#default
+nix flake check path:.
+nix build 'path:.#default'
 ONEAPI_DEVICE_SELECTOR=level_zero:0 ./result/bin/llama-server --list-devices
 ```
+
+Use `path:.` in this checkout because it uses Git's SHA-256 object format,
+which the Nix 2.35 Git fetcher cannot read. Keep weights outside the checkout.
 
 The pinned SYCL build uses Intel oneAPI; the toolkit's license allowance is
 limited to this flake's package set. On HYJING Desktop it uses the existing
@@ -34,7 +37,7 @@ overwritten. If a `.part` file fails verification, move it aside before retrying
 ```sh
 revision=85a51187d937d87d799be9a10fa30732ee31432c
 stage="$HOME/.cache/localllm/$revision"
-nix run .#fetch-model -- "$stage"
+nix run 'path:.#fetch-model' -- "$stage"
 ```
 
 Publish onto the model filesystem under a versioned, read-only path. Do not
@@ -47,7 +50,7 @@ sudo install -d -m 0755 "$root" &&
 incoming=$(sudo mktemp -d "$root/.incoming.XXXXXX") &&
 sudo install -m 0444 -- "$stage"/*.gguf "$incoming/" &&
 sudo chmod 0755 "$incoming" &&
-nix run .#fetch-model -- "$incoming" --verify-only &&
+nix run 'path:.#fetch-model' -- "$incoming" --verify-only &&
 sudo mv -T --update=none-fail -- "$incoming" "$root/$revision"
 ```
 
@@ -58,12 +61,14 @@ or download anything.
 
 ## Integrate with `Nixos-Setup`
 
-Pin a published LocalLLM commit, not the branch name. The existing desktop
-configuration already receives flake `inputs`; Framework needs no change.
+Pin the archive of a published LocalLLM commit, not the branch name. This
+bypasses the Git fetcher and the lock file checks the archive's unpacked hash.
+The existing desktop configuration already receives flake `inputs`; Framework
+needs no change.
 
 ```nix
 # Nixos-Setup/flake.nix, inside inputs:
-localllm.url = "github:Huaiyuan-Jing/LocalLLM/<full-published-commit>";
+localllm.url = "tarball+https://codeload.github.com/Huaiyuan-Jing/LocalLLM/tar.gz/<full-published-commit>";
 
 # Nixos-Setup/hosts/desktop/default.nix, inside imports:
 inputs.localllm.nixosModules.desktop
