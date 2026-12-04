@@ -1,0 +1,9 @@
+/result*
+/.direnv/
+/.scratch/
+/.superpowers/
+*.gguf
+*.gguf.part
+*.gguf_file
+*.safetensors
+.env
