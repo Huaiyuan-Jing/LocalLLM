@@ -18,7 +18,7 @@ let
     "-b" "256" "-ub" "128"
     "--load-mode" "mmap" "--lazy-mode" "on" "-ot" "per_layer_token_embd=CPU"
     "--no-mmproj" "--spec-type" "none"
-    "--cache-ram" "0" "--ctx-checkpoints" "0"
+    "--cache-ram" "2048" "--ctx-checkpoints" "0"
     "--no-context-shift" "--no-webui"
   ];
 in

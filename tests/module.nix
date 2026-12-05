@@ -52,6 +52,8 @@ assert expect "loopback-only and no firewall port"
   );
 assert expect "512K q8/q8 in a single slot"
   (contains "-c 524288 -np 1 " unit.script && contains "-ctk q8_0 -ctv q8_0 " unit.script);
+assert expect "switching conversations uses a 2 GiB host cache without context checkpoints"
+  (contains "--cache-ram 2048 --ctx-checkpoints 0 " unit.script);
 assert expect "the model is loaded offline from the selected revision"
   (contains "-m ${directory}/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf " unit.script
     && !contains " -hf " unit.script);

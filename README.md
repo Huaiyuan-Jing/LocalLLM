@@ -3,7 +3,13 @@
 One Arc Pro B70 serves `Qwen4-35B-A3B` at `127.0.0.1:8080/v1`: Unsloth
 `UD-IQ4_XS`, 524,288 tokens including output, one slot, `q8_0` K/V and indexer.
 The n-gram table is mapped from NVMe on demand. Main weights and active KV
-target the B70; no second GPU, vision module, MTP, or host prefix-cache pool.
+target the B70; no second GPU, vision module, or MTP.
+
+The server can store up to 2 GiB of reusable prompt states in host RAM
+(`--cache-ram 2048`) to reduce prefill when switching between conversations.
+Clients still send full message history. Old entries can be evicted, states
+larger than the budget are skipped, and a service restart clears the cache.
+The 512K inference context limit does not change.
 
 ## Build and verify
 
