@@ -7,17 +7,20 @@
 let
   cfg = config.services.localllm;
   model = builtins.fromJSON (builtins.readFile ../models/qwen4-ud-iq4-xs.json);
-  shardPath = item: "${cfg.modelDirectory}/${builtins.baseNameOf item.path}";
+  artifactPath = item: "${cfg.modelDirectory}/${builtins.baseNameOf item.path}";
+  projector = lib.findFirst (item: item.path == "mmproj-F16.gguf")
+    (throw "LocalLLM manifest is missing mmproj-F16.gguf") model.files;
   server = lib.getExe' cfg.package "llama-server";
   args = [
     "--host" "127.0.0.1" "--port" (toString cfg.port)
     "--alias" "qwen4-35b-a3b"
-    "-m" (shardPath (builtins.head model.files))
+    "-m" (artifactPath (builtins.head model.files))
     "--device" "SYCL0" "--split-mode" "none" "-ngl" "999" "--fit" "off"
     "-c" "524288" "-np" "1" "-fa" "on" "-ctk" "q8_0" "-ctv" "q8_0"
     "-b" "256" "-ub" "128"
     "--load-mode" "mmap" "--lazy-mode" "on" "-ot" "per_layer_token_embd=CPU"
-    "--no-mmproj" "--spec-type" "none"
+    "--mmproj" (artifactPath projector) "--mmproj-device" "SYCL0"
+    "--spec-type" "none"
     "--cache-ram" "2048" "--ctx-checkpoints" "0"
     "--no-context-shift" "--no-webui"
   ];
@@ -32,7 +35,7 @@ in
     modelDirectory = lib.mkOption {
       type = lib.types.strMatching "/.*";
       default = "/var/lib/localllm/models/${model.revision}";
-      description = "Absolute directory containing both verified GGUF shards.";
+      description = "Absolute directory containing the verified GGUF shards and vision projector.";
     };
     port = lib.mkOption {
       type = lib.types.port;
@@ -76,9 +79,9 @@ in
       };
       script = ''
         ${lib.concatMapStringsSep "\n" (item: ''
-          if ! size="$(${pkgs.coreutils}/bin/stat -Lc %s -- ${lib.escapeShellArg (shardPath item)})" \
-            || [ "$size" != ${toString item.size} ] || ! [ -r ${lib.escapeShellArg (shardPath item)} ]; then
-            printf '%s\n' ${lib.escapeShellArg "Missing, unreadable, or incomplete GGUF: ${shardPath item}. Run fetch-model first."} >&2
+          if ! size="$(${pkgs.coreutils}/bin/stat -Lc %s -- ${lib.escapeShellArg (artifactPath item)})" \
+            || [ "$size" != ${toString item.size} ] || ! [ -r ${lib.escapeShellArg (artifactPath item)} ]; then
+            printf '%s\n' ${lib.escapeShellArg "Missing, unreadable, or incomplete GGUF: ${artifactPath item}. Run fetch-model first."} >&2
             exit 78
           fi
         '') model.files}

@@ -57,6 +57,10 @@ assert expect "switching conversations uses a 2 GiB host cache without context c
 assert expect "the model is loaded offline from the selected revision"
   (contains "-m ${directory}/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf " unit.script
     && !contains " -hf " unit.script);
+assert expect "the pinned projector is checked and loaded offline on the B70"
+  (contains "stat -Lc %s -- ${directory}/mmproj-F16.gguf" unit.script
+    && contains "--mmproj ${directory}/mmproj-F16.gguf --mmproj-device SYCL0 " unit.script
+    && !contains "--no-mmproj" unit.script);
 assert expect "one B70; do not shrink or spill the requested configuration"
   (unit.serviceConfig.DeviceAllow == [ "${expectedRender} rw" ]
     && contains "--device SYCL0 " unit.script && contains "--fit off " unit.script);
@@ -73,8 +77,10 @@ assert expect "generic service does not change sleep; desktop explicitly opts in
   (!builtins.hasAttr "localllm-inhibit-sleep" enabled.systemd.services
     && has "localllm-inhibit-sleep.service" desktop.systemd.services.localllm.wants
     && has "localllm.service" desktop.systemd.services.localllm-inhibit-sleep.partOf);
-assert expect "the complete pinned manifest has two hashed GGUF shards"
-  (builtins.length model.files == 2 && builtins.all (item:
+assert expect "the complete pinned manifest has two hashed shards and a hashed projector"
+  (builtins.length model.files == 3
+    && builtins.any (item: item.path == "mmproj-F16.gguf" && item.size == 899283200) model.files
+    && builtins.all (item:
     builtins.match "[0-9a-f]{64}" item.sha256 != null && item.size > 0
   ) model.files);
 true

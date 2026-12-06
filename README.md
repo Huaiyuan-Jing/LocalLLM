@@ -3,7 +3,9 @@
 One Arc Pro B70 serves `Qwen4-35B-A3B` at `127.0.0.1:8080/v1`: Unsloth
 `UD-IQ4_XS`, 524,288 tokens including output, one slot, `q8_0` K/V and indexer.
 The n-gram table is mapped from NVMe on demand. Main weights and active KV
-target the B70; no second GPU, vision module, or MTP.
+target the B70. The pinned F16 projector also runs on the B70 and enables
+OpenAI-compatible image input via `image_url` (inline base64 data URLs work).
+The API address and model alias are unchanged; MTP remains disabled.
 
 The server can store up to 2 GiB of reusable prompt states in host RAM
 (`--cache-ram 2048`) to reduce prefill when switching between conversations.
@@ -36,8 +38,8 @@ they do not allocate GPU memory or download a checkpoint.
 ## Prepare the model before first start
 
 Run the download as your normal user. It may be resumed with the same staging
-directory and downloads only the two listed GGUF shards, about 32 GB total.
-The command verifies both SHA-256 hashes; an invalid existing file is not
+directory and downloads the two listed GGUF shards and the F16 vision
+projector, about 33 GB total. It verifies every SHA-256 hash; an invalid existing file is not
 overwritten. If a `.part` file fails verification, move it aside before retrying.
 
 ```sh
@@ -62,8 +64,15 @@ sudo mv -T --update=none-fail -- "$incoming" "$root/$revision"
 
 Keep the previous version when updating to preserve rollback; remove the separate
 user staging copy only after confirming the installed model. At boot the service
-checks readability and byte counts, but does not rehash the 32 GB checkpoint
+checks readability and byte counts, but does not rehash the checkpoint
 or download anything.
+
+For an existing text-only installation at this revision, stage and verify
+`mmproj-F16.gguf` using the pinned URL, size and SHA-256 in
+[`models/qwen4-ud-iq4-xs.json`](models/qwen4-ud-iq4-xs.json). Install just that
+file in the existing model directory as root-owned and mode `0444` before
+switching; do not replace the two installed shards. After switching, the
+model's `input_modalities` at `/v1/models` should include `image`.
 
 ## Integrate with `Nixos-Setup`
 
