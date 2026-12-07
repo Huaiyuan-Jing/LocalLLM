@@ -27,36 +27,23 @@
     '';
     meta.mainProgram = "b70-serve";
   };
-  args =
-    [
-      modelDir
-      "--host" "127.0.0.1"
-      "--port" "8080"
-      "--parallel" "1"
-      "--max-num-seqs" "1"
-      "--max-len" "524288"
-      "--kv-cache" "int8"
-      "--reasoning-budget" "0"
-      "--prefix-cache-gb" "2"
-      "--spec" cfg.speculative
-    ]
-    ++ lib.optionals (cfg.speculative == "dflash") ["--draft-model" draftDir];
+  args = [
+    modelDir
+    "--host" "127.0.0.1"
+    "--port" "8080"
+    "--parallel" "1"
+    "--max-num-seqs" "1"
+    "--max-len" "524288"
+    "--kv-cache" "int8"
+    "--reasoning-budget" "0"
+    "--prefix-cache-gb" "2"
+    "--spec" "dflash"
+    "--draft-model" draftDir
+  ];
 in {
-  options.services.localllmNative = {
-    enable = lib.mkEnableOption "the desktop's text-only Intel Arc inference service";
-    speculative = lib.mkOption {
-      type = lib.types.enum ["mtp" "dflash"];
-      default = "mtp";
-      description = "Speculative decoder. DFlash2 additionally requires the pinned draft snapshot.";
-    };
-  };
+  options.services.localllmNative.enable = lib.mkEnableOption "the desktop's text-only Intel Arc DFlash2 service";
 
   config = lib.mkIf cfg.enable {
-    assertions = [{
-      assertion = !(lib.attrByPath ["services" "localllm" "enable"] false config);
-      message = "The native and llama.cpp LocalLLM profiles cannot run together.";
-    }];
-
     users.groups.localllm = {};
     users.users.localllm = {
       isSystemUser = true;
@@ -69,7 +56,7 @@ in {
       wantedBy = ["multi-user.target"];
       wants = ["localllm-inhibit-sleep.service"];
       startLimitIntervalSec = 0;
-      unitConfig.RequiresMountsFor = [modelDir] ++ lib.optional (cfg.speculative == "dflash") draftDir;
+      unitConfig.RequiresMountsFor = [modelDir draftDir];
       environment = {
         LD_LIBRARY_PATH = "/run/opengl-driver/lib";
         HF_HUB_OFFLINE = "1";
@@ -81,12 +68,10 @@ in {
           echo 'Pinned Qwen4 snapshot unavailable; see the LocalLLM desktop runbook.' >&2
           exit 78
         fi
-        ${lib.optionalString (cfg.speculative == "dflash") ''
-          if [[ ! -r ${draftDir}/config.json || ! -r ${draftDir}/model.safetensors ]]; then
-            echo 'Pinned DFlash2 draft snapshot unavailable.' >&2
-            exit 78
-          fi
-        ''}
+        if [[ ! -r ${draftDir}/config.json || ! -r ${draftDir}/model.safetensors ]]; then
+          echo 'Pinned DFlash2 draft snapshot unavailable.' >&2
+          exit 78
+        fi
         if [[ ! -c ${render} || ! -w ${render} ]]; then
           echo 'Cannot open the B70 render node yet; retrying startup.' >&2
           exit 1
