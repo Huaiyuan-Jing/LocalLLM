@@ -77,9 +77,8 @@ in {
       };
       script = ''
         if [[ ! -r ${modelDir}/config.json || ! -r ${modelDir}/model.safetensors.index.json \
-              || ! -r ${modelDir}/tokenizer.json || ! -d ${modelDir}/ple-int8 \
-              || ! -c ${render} || ! -w ${render} ]]; then
-          echo 'Pinned Qwen4 snapshot or B70 render node unavailable; see the LocalLLM desktop runbook.' >&2
+              || ! -r ${modelDir}/tokenizer.json || ! -d ${modelDir}/ple-int8 ]]; then
+          echo 'Pinned Qwen4 snapshot unavailable; see the LocalLLM desktop runbook.' >&2
           exit 78
         fi
         ${lib.optionalString (cfg.speculative == "dflash") ''
@@ -88,6 +87,10 @@ in {
             exit 78
           fi
         ''}
+        if [[ ! -c ${render} || ! -w ${render} ]]; then
+          echo 'Cannot open the B70 render node yet; retrying startup.' >&2
+          exit 1
+        fi
         exec ${lib.getExe server} ${lib.escapeShellArgs args}
       '';
       serviceConfig = {
