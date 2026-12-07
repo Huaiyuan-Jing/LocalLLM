@@ -39,6 +39,7 @@
       nixosModules = {
         default.imports = [ ./nixos packageModule ];
         desktop.imports = [ ./nixos/desktop.nix packageModule ];
+        native = import ./nixos/native.nix;
       };
 
       packages.${system} = {
@@ -47,6 +48,9 @@
       };
 
       checks.${system} = {
+        native-module =
+          assert import ./tests/native-module.nix { inherit nixpkgs system; };
+          pkgs.runCommand "localllm-native-module-contract" { } "touch $out";
         module =
           assert import ./tests/module.nix { inherit nixpkgs system; };
           pkgs.runCommand "localllm-module-contract" { } "touch $out";

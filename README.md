@@ -1,5 +1,10 @@
 # LocalLLM on NixOS Desktop
 
+For the optional **native, text-only DFlash2 service**, use
+[`nixosModules.native` and the native desktop runbook](docs/desktop-native.md).
+The configuration below describes the **llama.cpp** profile, which supports
+image input and is retained as a rollback option.
+
 One Arc Pro B70 serves `Qwen4-35B-A3B` at `127.0.0.1:8080/v1`: Unsloth
 `UD-IQ4_XS`, 524,288 tokens including output, one slot, `q8_0` K/V and indexer.
 The n-gram table is mapped from NVMe on demand. Main weights and active KV
