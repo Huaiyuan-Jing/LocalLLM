@@ -8,6 +8,9 @@ token window, INT8 KV, DFlash2, and 2 GiB of RAM prefix cache. The host Level Ze
 driver is used; no container daemon is required. The installed service may not
 download weights and is restricted to loopback and the B70 render node.
 
+Chat requests default to a reasoning budget of 8,192 tokens. Set
+`reasoning_effort` to `off` (or `none`) for a direct answer without thinking.
+
 ## NixOS integration
 
 Pin this repository in the host's `flake.nix` (replace `<commit>` with a published commit):

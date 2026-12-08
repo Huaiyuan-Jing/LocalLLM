@@ -25,6 +25,7 @@ assert !(builtins.elem 8080 enabled.config.networking.firewall.allowedTCPPorts);
 assert contains "--host 127.0.0.1 --port 8080" dflash.script;
 assert contains "/qwen4-35b-a3b --host" dflash.script;
 assert contains "--max-num-seqs 1 --max-len 524288 --kv-cache int8" dflash.script;
+assert contains "--reasoning-budget 8192 " dflash.script;
 assert contains "--prefix-cache-gb 2 --spec dflash --draft-model ${draft}" dflash.script;
 assert !(enabled.options.services.localllmNative ? speculative);
 assert dflash.unitConfig.RequiresMountsFor == [ main draft ];
