@@ -14,9 +14,10 @@ let
   dflash = enabled.config.systemd.services.localllm;
   contains = nixpkgs.lib.hasInfix;
   main = "/var/lib/localllm/models/75250730d420e2bfe6abe0e311fd7f9ee3ec60ce/qwen4-35b-a3b";
-  draft = "/var/lib/localllm/models/86d2bbabf5c204843bde2294b57baec7594b0afb/dflash2";
+  draft = "/var/lib/localllm/models/05fc7491dd1ab70dc90ae0e1e43dbf068bf935e4/dflash2";
 in
 assert !(disabled.config.systemd.services ? localllm);
+assert contains "(B70 native 1.9.1)" dflash.description;
 assert dflash.serviceConfig.User == "localllm";
 assert dflash.serviceConfig.DeviceAllow == [ "/dev/dri/by-path/pci-0000:03:00.0-render rw" ];
 assert dflash.serviceConfig.IPAddressAllow == "localhost";

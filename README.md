@@ -3,7 +3,7 @@
 `localllm.service` serves Qwen4-35B-A3B on one Arc Pro B70 at
 `http://127.0.0.1:8080/v1`, under the same model name `qwen4-35b-a3b`.
 The service is text-only. It runs the checksum-pinned upstream
-`intel-arc-inference-server` 1.5.4 Linux release with one slot, a fixed 524,288
+`intel-arc-inference-server` 1.9.1 Linux release with one slot, a fixed 524,288
 token window, INT8 KV, DFlash2, and 2 GiB of RAM prefix cache. The host Level Zero
 driver is used; no container daemon is required. The installed service may not
 download weights and is restricted to loopback and the B70 render node. Its pinned
@@ -43,9 +43,9 @@ checking the downloaded file hashes. Do not edit a live model directory.
 
 Stage and verify the draft snapshot
 `urakozz/Qwen4-35B-A3B-DFlash2-W4A16-g64-AutoRound` at revision
-`86d2bbabf5c204843bde2294b57baec7594b0afb` (399 MB), then publish it the same
+`05fc7491dd1ab70dc90ae0e1e43dbf068bf935e4` (399 MB, the long-context drafter of 1.9.1), then publish it the same
 way under
-`/var/lib/localllm/models/86d2bbabf5c204843bde2294b57baec7594b0afb/dflash2`.
+`/var/lib/localllm/models/05fc7491dd1ab70dc90ae0e1e43dbf068bf935e4/dflash2`.
 
 From the host configuration, test the generation in a maintenance window.
 Verify `/health`, `/v1/models`, and an actual completion. Check that only
@@ -68,7 +68,7 @@ the tested configuration persistent.
 
 ## DFlash2 measurements
 
-In a single-B70 container pilot with prefix caching disabled, median decode
+In a single-B70 container pilot (engine 1.5, the earlier drafter) with prefix caching disabled, median decode
 was 334.0 / 272.9 / 238.2 / 212.3 / 199.5 tok/s at 2K / 8K / 32K / 128K /
 508,122 input tokens. All 15 requests produced 512 tokens each and recovered
 all 45 reference codes.

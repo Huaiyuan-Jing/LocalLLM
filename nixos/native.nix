@@ -5,16 +5,16 @@
   ...
 }: let
   cfg = config.services.localllmNative;
-  version = "1.5.4";
+  version = "1.9.1";
   modelDir = "/var/lib/localllm/models/75250730d420e2bfe6abe0e311fd7f9ee3ec60ce/qwen4-35b-a3b";
-  draftDir = "/var/lib/localllm/models/86d2bbabf5c204843bde2294b57baec7594b0afb/dflash2";
+  draftDir = "/var/lib/localllm/models/05fc7491dd1ab70dc90ae0e1e43dbf068bf935e4/dflash2";
   render = "/dev/dri/by-path/pci-0000:03:00.0-render";
   server = pkgs.stdenvNoCC.mkDerivation {
     pname = "intel-arc-inference-server";
     inherit version;
     src = pkgs.fetchurl {
       url = "https://github.com/urakozz/intel-arc-inference-server/releases/download/v${version}/intel-inference-server-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-jnl3OPF0JizJx+zRk2z9G/NXr/9hlAj/56gJqgbpOSk=";
+      hash = "sha256-EHG4irrRHvOvk4TJwHbJaSBzndnEdIyNkH8LrJ5y4MY=";
     };
     nativeBuildInputs = [pkgs.autoPatchelfHook];
     buildInputs = [pkgs.level-zero pkgs.openssl];
