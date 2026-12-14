@@ -4,7 +4,10 @@
 `http://127.0.0.1:8080/v1`, under the same model name `qwen4-35b-a3b`.
 The service is text-only. It runs the checksum-pinned upstream
 `intel-arc-inference-server` 1.9.1 Linux release with one slot, a fixed 524,288
-token window, INT8 KV, DFlash2, and 2 GiB of RAM prefix cache. The host Level Zero
+token window, INT8 KV, DFlash2, and a 4 GiB RAM prefix cache. Prefix-cache
+entries are also kept on disk under `/var/cache/localllm/prefix` (at most
+64 GiB, oldest first), so a conversation evicted from RAM or from before a
+restart comes back from disk instead of a full prefill. The host Level Zero
 driver is used; no container daemon is required. The installed service may not
 download weights and is restricted to loopback and the B70 render node. Its pinned
 host memory (the embedding and the prefix cache) is locked against swap

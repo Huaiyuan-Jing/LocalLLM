@@ -36,7 +36,9 @@
     "--max-len" "524288"
     "--kv-cache" "int8"
     "--reasoning-budget" "8192"
-    "--prefix-cache-gb" "2"
+    "--prefix-cache-gb" "4"
+    "--prefix-cache-disk" "/var/cache/localllm/prefix"
+    "--prefix-cache-disk-gb" "64"
     "--spec" "dflash"
     "--draft-model" draftDir
   ];
@@ -89,7 +91,7 @@ in {
         RestartPreventExitStatus = [78];
         TimeoutStopSec = "45s";
         LimitMEMLOCK = "infinity";
-        CacheDirectory = "localllm";
+        CacheDirectory = ["localllm" "localllm/prefix"];
         DevicePolicy = "closed";
         DeviceAllow = ["${render} rw"];
         IPAddressDeny = "any";
