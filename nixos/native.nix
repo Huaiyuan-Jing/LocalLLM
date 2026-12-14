@@ -36,6 +36,7 @@
     "--max-len" "524288"
     "--kv-cache" "int8"
     "--reasoning-budget" "8192"
+    "--prefix-split-last"
     "--prefix-cache-gb" "4"
     "--prefix-cache-disk" "/var/cache/localllm/prefix"
     "--prefix-cache-disk-gb" "64"

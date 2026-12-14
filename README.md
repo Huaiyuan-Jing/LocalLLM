@@ -7,7 +7,9 @@ The service is text-only. It runs the checksum-pinned upstream
 token window, INT8 KV, DFlash2, and a 4 GiB RAM prefix cache. Prefix-cache
 entries are also kept on disk under `/var/cache/localllm/prefix` (at most
 64 GiB, oldest first), so a conversation evicted from RAM or from before a
-restart comes back from disk instead of a full prefill. The host Level Zero
+restart comes back from disk instead of a full prefill. `--prefix-split-last`
+makes a chat client's next turn a cache hit where it diverges, even when the
+client drops the previous reasoning. The host Level Zero
 driver is used; no container daemon is required. The installed service may not
 download weights and is restricted to loopback and the B70 render node. Its pinned
 host memory (the embedding and the prefix cache) is locked against swap
