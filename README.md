@@ -6,7 +6,9 @@ The service is text-only. It runs the checksum-pinned upstream
 `intel-arc-inference-server` 1.5.4 Linux release with one slot, a fixed 524,288
 token window, INT8 KV, DFlash2, and 2 GiB of RAM prefix cache. The host Level Zero
 driver is used; no container daemon is required. The installed service may not
-download weights and is restricted to loopback and the B70 render node.
+download weights and is restricted to loopback and the B70 render node. Its pinned
+host memory (the embedding and the prefix cache) is locked against swap
+(`LimitMEMLOCK=infinity`).
 
 Chat requests default to a reasoning budget of 8,192 tokens. Set
 `reasoning_effort` to `off` (or `none`) for a direct answer without thinking.

@@ -29,6 +29,7 @@ assert contains "--reasoning-budget 8192 " dflash.script;
 assert contains "--prefix-cache-gb 2 --spec dflash --draft-model ${draft}" dflash.script;
 assert !(enabled.options.services.localllmNative ? speculative);
 assert dflash.unitConfig.RequiresMountsFor == [ main draft ];
+assert dflash.serviceConfig.LimitMEMLOCK == "infinity";
 assert dflash.serviceConfig.Restart == "on-failure";
 assert dflash.serviceConfig.RestartPreventExitStatus == [ 78 ];
 assert builtins.match ".*open the B70 render node[^\n]*\n[[:blank:]]*exit 1\n.*" dflash.script != null;

@@ -88,6 +88,7 @@ in {
         RestartMaxDelaySec = "2min";
         RestartPreventExitStatus = [78];
         TimeoutStopSec = "45s";
+        LimitMEMLOCK = "infinity";
         CacheDirectory = "localllm";
         DevicePolicy = "closed";
         DeviceAllow = ["${render} rw"];
