@@ -3,8 +3,10 @@
 `localllm.service` serves Qwen4-35B-A3B on one Arc Pro B70 at
 `http://127.0.0.1:8080/v1`, under the same model name `qwen4-35b-a3b`.
 The service is text-only. It runs the checksum-pinned upstream
-`intel-arc-inference-server` 1.9.1 Linux release with one slot, a fixed 524,288
-token window, INT8 KV, DFlash2, and a 4 GiB RAM prefix cache. Prefix-cache
+`intel-arc-inference-server` 1.9.1 Linux release with two requests at once (so a
+short request such as a chat title does not wait for a long answer), a fixed
+524,288-token window, INT8 KV, DFlash2, and a 4 GiB RAM prefix cache. The two
+requests share one KV page pool, and either may grow to the full window. Prefix-cache
 entries are also kept on disk under `/var/cache/localllm/prefix` (at most
 64 GiB, oldest first), so a conversation evicted from RAM or from before a
 restart comes back from disk instead of a full prefill. `--prefix-split-last`

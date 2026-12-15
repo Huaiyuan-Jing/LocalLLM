@@ -32,7 +32,7 @@
     "--host" "127.0.0.1"
     "--port" "8080"
     "--parallel" "1"
-    "--max-num-seqs" "1"
+    "--max-num-seqs" "2"
     "--max-len" "524288"
     "--kv-cache" "int8"
     "--reasoning-budget" "8192"
